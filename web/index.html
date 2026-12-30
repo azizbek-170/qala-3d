@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Qal'a</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./kutubxona/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="sahna"></canvas>
+<div id="yozuvlar"></div>
+<div id="hud" hidden>
+  <div id="chap"><div id="p1" class="kishi"></div><div id="p2" class="kishi" hidden></div></div>
+  <div id="yuqori"><div><span id="maqsad"></span><span id="vaqt"></span></div><div id="chiziq"><i id="tola"></i></div></div>
+  <div id="past"><span id="non"></span><div id="guruhlar"></div><button id="buyruq"><kbd>F</kbd><b id="buyruqN"></b><small>buyruq</small></button></div>
+  <div id="xabar" role="status"></div>
+</div>
+<div id="tugmalar"><button id="pauza" title="Pauza (P)">⏸</button><button id="ovoz" title="Ovoz (M)">🔊</button></div>
+<div id="telefon" hidden><div id="joystik"><i></i></div><div id="amal"><button data-a="qurol">Qurol</button><button data-a="sakra">Qoch</button><button data-a="max">Maxsus</button><button data-a="ot">ZARBA</button></div></div>
+<div id="oyna" class="menyu">
+  <h1 id="sarlavha">QAL'A</h1>
+  <div id="yulduzlar"></div>
+  <div id="tanlov" hidden><div id="rejimlar"></div><div id="qalalar"></div></div>
+  <p id="tarix"></p>
+  <p id="matn">Yuklanmoqda…</p>
+  <div id="sovgalar"></div>
+  <div id="amallar"><button id="boshla">…</button><button id="ikkinchi" hidden></button></div>
+</div>
+<script type="module" src="js/oyin.js"></script>
+<noscript>O'yin uchun JavaScript yoqilgan bo'lishi kerak.</noscript>
+</body>
+</html>

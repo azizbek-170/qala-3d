@@ -1,0 +1,24 @@
+// ───────────── OVOZLAR ─────────────
+// Tovush fayllari yo'q: nog'ora, karnay va jang tovushlarini brauzerning o'zi yaratadi.
+let c = null, um, sh, yoq = true, keyin = 0, qad = 0, kuch = 0; const oxirgi = {};
+export function ovozniYoq() {
+  if (c) { c.resume(); return; } if (!window.AudioContext) return; c = new AudioContext(); um = c.createGain(); um.gain.value = yoq ? .5 : 0; const s = c.createDynamicsCompressor(); um.connect(s); s.connect(c.destination);
+  sh = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = sh.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; keyin = c.currentTime + .1;
+}
+export function ovozAlmash() { yoq = !yoq; if (um) um.gain.setTargetAtTime(yoq ? .5 : 0, c.currentTime, .03); return yoq; }
+export const kuyKuchi = k => { kuch = k; };
+function zarf(v, t, uz, kir = 0) { const g = c.createGain(); g.gain.setValueAtTime(kir ? .0006 : v, t); if (kir) g.gain.exponentialRampToValueAtTime(v, t + kir); g.gain.exponentialRampToValueAtTime(.0006, t + uz); g.connect(um); return g; }
+function ton(a, b, uz, v, tur = 'sine', t = c.currentTime, kir = 0) { const o = c.createOscillator(); o.type = tur; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + uz); o.connect(zarf(v, t, uz, kir)); o.start(t); o.stop(t + uz); }
+function shuv(f, uz, v, q = 1.5, t = c.currentTime) { const s = c.createBufferSource(), b = c.createBiquadFilter(); s.buffer = sh; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; s.connect(b); b.connect(zarf(v, t, uz)); s.start(t, Math.random() * .5, uz); }
+function karnay(n, uz, v, t = c.currentTime) { const o = c.createOscillator(), f = c.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(n * .94, t); o.frequency.linearRampToValueAtTime(n, t + .12); f.type = 'lowpass'; f.frequency.setValueAtTime(300, t); f.frequency.linearRampToValueAtTime(1300, t + .2); o.connect(f); f.connect(zarf(v, t, uz, .08)); o.start(t); o.stop(t + uz); }
+const USUL = [2, 0, 1, 0, 2, 2, 1, 1, 2, 0, 1, 2, 0, 2, 1, 1];
+export function kuy() { if (!c || !yoq) return; if (keyin < c.currentTime - .5) keyin = c.currentTime; while (keyin < c.currentTime + .15) { const t = keyin, u = USUL[qad % 16]; if (u === 2) { ton(105, 48, .34, .2 + kuch * .28, 'sine', t); shuv(180, .07, .1, 1, t); } if (u === 1) shuv(1500, .06, .05 + kuch * .1, 2, t); if (qad % 64 === 0) { karnay(110, 1.6, .05 + kuch * .06, t); karnay(165, 1.6, .03 + kuch * .04, t); } if (qad % 64 === 40) karnay(131, .9, .04 + kuch * .05, t); qad++; keyin += .2 - kuch * .035; } }
+const E = {
+  siltadi(h) { shuv(h.qurol ? 700 : 1100, .13, .22, 1); }, kesdi() { ton(1700, 900, .1, .12, 'triangle'); shuv(3200, .09, .3, 4); }, tegdi(h) { shuv(h.olti ? 900 : 600, .08, h.olti || h.qahramon ? .3 : .08, 1.2); if (h.qahramon) ton(170, 70, .18, .35, 'square'); }, tosildi() { ton(2300, 1900, .28, .16, 'triangle'); ton(3400, 3100, .2, .08); shuv(5000, .08, .3, 6); },
+  oqUzildi(h) { shuv(2600, .09, h.olti ? .28 : .05, 3); if (h.olti) ton(330, 140, .12, .22, 'triangle'); }, hamla() { shuv(500, .4, .35, .8); ton(120, 320, .35, .14, 'sawtooth'); }, sakradi() { shuv(800, .16, .2, .8); }, qurol() { ton(1200, 1900, .1, .08, 'triangle'); },
+  yiqildi(h) { if (h.u.tur === 'qahramon') { ton(260, 45, .9, .4, 'sawtooth'); } else shuv(240, .14, .2, 1); }, qaytdi() { karnay(220, .6, .18); }, chaqirildi() { karnay(165, .5, .16); karnay(220, .6, .16, c.currentTime + .22); }, buyruq() { for (let i = 0; i < 3; i++) ton(190, 90, .12, .3, 'sine', c.currentTime + i * .1); }, xato() { ton(170, 130, .18, .16, 'square'); },
+  hujumChiqdi() { karnay(98, 1.1, .24); karnay(104, 1.1, .16); }, yordam() { karnay(98, .8, .2); }, darvozaUrildi() { ton(120, 34, .5, .8); shuv(260, .3, .6); }, darvozaSindi() { ton(140, 26, 1.1, .9, 'sawtooth'); shuv(500, .9, .8, .6); for (const [i, n] of [220, 277, 330].entries()) karnay(n, 1.2, .16, c.currentTime + .4 + i * .14); },
+  moljal() { ton(300, 620, .7, .2, 'sawtooth'); }, zilzila() { ton(95, 26, .7, .9); shuv(200, .5, .6); }, manjaniq() { ton(200, 90, .3, .16, 'sawtooth'); shuv(400, .5, .25, .8); }, toshTushdi() { ton(110, 28, .6, .8); shuv(330, .5, .6, .7); }, bekUygondi() { karnay(73, 1.8, .34); karnay(110, 1.8, .2); }, otovUrildi() { shuv(900, .16, .14, .8); }, otovYondi() { shuv(500, 1.2, .5, .6); karnay(82, 1.2, .2); },
+  galaba() { [220, 277, 330, 440, 330, 440, 554].forEach((n, i) => karnay(n, i === 6 ? 2 : .5, .2, c.currentTime + i * .22)); for (let i = 0; i < 12; i++) ton(110, 50, .25, .4, 'sine', c.currentTime + i * .15); }, maglub() { [165, 147, 131, 98].forEach((n, i) => karnay(n, 1, .22, c.currentTime + i * .4)); }, bos() { ton(700, 1000, .08, .12, 'triangle'); },
+};
+export function chal(tur, h) { if (!c || !yoq || !E[tur] || c.currentTime - (oxirgi[tur] ?? -1) < .045) return; oxirgi[tur] = c.currentTime; E[tur](h); }
