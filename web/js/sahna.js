@@ -5,6 +5,8 @@ import { DEVOR } from './mantiq.js';
 import { qala, otov, qarorgoh, taran } from './modellar.js';
 import { yerRasm, tog, otlar, daraxt } from './tabiat.js';
 
+// Soya chegarasi har nuqtada 5 marta emas, 1 marta o'qiladi: ko'rinishi deyarli bir xil, ammo yengil
+{ const C = THREE.ShaderChunk, t = C.shadowmap_pars_fragment, i = t.indexOf('float phi = interleaved'), j = t.indexOf(') * 0.2;', i); if (i > 0 && j > 0) C.shadowmap_pars_fragment = t.slice(0, i) + 'shadow = texture( shadowMap, shadowCoord.xyz );' + t.slice(j + 8); }
 export const sahna = new THREE.Scene(), kamera = new THREE.PerspectiveCamera(50, 1, .5, 520);
 export const chizgich = new THREE.WebGLRenderer({ canvas: document.getElementById('sahna'), antialias: false, powerPreference: 'high-performance' });
 chizgich.shadowMap.enabled = true; chizgich.toneMapping = THREE.ACESFilmicToneMapping; chizgich.toneMappingExposure = 1.1; const xar = yerRasm();
@@ -64,15 +66,17 @@ export function kameraYur(G, dt, holat, t) {
   const f = 1 - Math.exp(-k * dt); nish.lerp(n, f); joy.lerp(j, f); silkin = Math.max(0, silkin - dt * 1.8); kamera.position.copy(joy); kamera.position.x += (Math.random() - .5) * silkin; kamera.position.y += (Math.random() - .5) * silkin; kamera.lookAt(nish); kamera.updateMatrixWorld();
   gumbaz.position.copy(kamera.position); u.vaqt.value = t; { const p = Math.atan2(joy.y - nish.y, Math.hypot(joy.x - nish.x, joy.z - nish.z)) - kamera.fov * Math.PI / 360; gumbaz.visible = tepalik.visible = p < .03 || joy.y / Math.tan(p) - joy.z > 60; }   // ufq ko'rinmasa, osmon chizilmaydi
   yulduz.material.opacity = .85 + Math.sin(t * 11) * .08 + Math.sin(t * 17.3) * .07; const q = quyosh.userData.joy; quyosh.target.position.set(Math.round(nish.x), 0, Math.round(nish.z)); quyosh.position.set(q[0] + quyosh.target.position.x, q[1], q[2] + quyosh.target.position.z);
-  const M = qalaM.userData.old, yop = holat === 'oyin' && G.oyinchilar.some(p => p.z < DEVOR.old - 1 && p.z > -46), op = M.material.opacity + ((yop ? .07 : 1) - M.material.opacity) * Math.min(1, dt * 6); M.material.opacity = op; M.material.depthWrite = op > .9; M.castShadow = op > .9; qalaM.children[1].castShadow = nish.z < -14;   // uzoqdagi ichki devorlarning soyasi ko'rinmaydi, hisoblanmaydi
+  const M = qalaM.userData.old, yop = holat === 'oyin' && G.oyinchilar.some(p => p.z < DEVOR.old - 1 && p.z > -46), op = M.material.opacity + ((yop ? 0 : 1) - M.material.opacity) * Math.min(1, dt * 6); M.material.opacity = op; M.material.depthWrite = op > .9; qalaM.userData.oldXom.visible = op > .98; M.visible = op > .04; qalaM.userData.ichXom.castShadow = nish.z < -14;   // uzoqdagi ichki devorlarning soyasi ko'rinmaydi, hisoblanmaydi
 }
 // Soya har uchinchi kadrda yangilanadi: ko'zga sezilmaydi, ammo ancha yengil
 let nav = 0; chizgich.shadowMap.autoUpdate = false; export const soyaNavbat = () => { if (nav++ % 3 === 0) chizgich.shadowMap.needsUpdate = true; };
 // ── Sifat: kompyuter ulgurmasa, tasvir o'zi biroz soddalashadi ──
-let sifat = Math.min(devicePixelRatio, S.sifat), ort = 16, kut = 1.5;
+const eski = (() => { const g = chizgich.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'), n = e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; return /Intel.*HD Graphics/i.test(n); })();   // eski ichki video karta: o'yin birdaniga yengil sifatda boshlanadi
+const nuqta = mln => Math.min(devicePixelRatio, S.sifat, Math.sqrt(mln * 1e6 / (innerWidth * innerHeight))), engPast = () => Math.min(.65, nuqta(.45));   // sifat ekran kattaligiga emas, bo'yaladigan nuqtalar soniga qarab tanlanadi
+let sifat = eski ? nuqta(.65) : Math.min(devicePixelRatio, S.sifat), ort = 16, kut = 1.5;
 export function sifatTekshir(ms, dt) {
   if (ms > 180) return; ort += (ms - ort) * .06; if ((kut -= dt) > 0) return;
-  if (ort > 25 && sifat > .65) { sifat = Math.max(.65, sifat * .84); kut = 1.2; ort = 18; olcham(); } else if (ort > 38 && chizgich.shadowMap.enabled) { chizgich.shadowMap.enabled = false; quyosh.castShadow = false; sahna.traverse(o => { if (o.material) o.material.needsUpdate = true; }); kut = 2; ort = 18; }
+  if (ort > 22 && sifat > engPast()) { sifat = Math.max(engPast(), sifat * .84); kut = 1.2; ort = 18; olcham(); } else if (ort > 38 && chizgich.shadowMap.enabled) { chizgich.shadowMap.enabled = false; quyosh.castShadow = false; sahna.traverse(o => { if (o.material) o.material.needsUpdate = true; }); kut = 2; ort = 18; }
 }
 export function olcham() { chizgich.setPixelRatio(sifat); chizgich.setSize(innerWidth, innerHeight, false); kamera.aspect = innerWidth / innerHeight; kamera.updateProjectionMatrix(); }
 addEventListener('resize', olcham); olcham();

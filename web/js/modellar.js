@@ -9,6 +9,16 @@ const lat = (n, seg = 18) => { let h = 0, r = 0; for (let i = 0; i < n.length; i
 export const SILLIQ = 0, PAXSA = 1, GISHT = 2, YOGOCH = 3, KOSHIN = 4, KIGIZ = 5;
 
 // Ko'p bo'lakni bitta modelga yig'adi: [shakl, rang yoki [rang, sirt], x,y,z, rx,ry,rz, sx,sy,sz]. Shunda video kartaga yengil bo'ladi.
+// Bir xil nuqtalarni birlashtiradi: video karta har nuqtani bir marta hisoblaydi. faqatJoy: faqat shakl qoladi (soya va chuqurlik uchun)
+export function birlashtir(g, faqatJoy = false) {
+  const nom = faqatJoy ? ['position'] : Object.keys(g.attributes), F = nom.map(k => g.attributes[k]), B = F.map(a => new Int32Array(a.array.buffer, a.array.byteOffset, a.array.length)), n = F[0].count, eski = g.index?.array, m = eski ? eski.length : n, H = 1 << Math.ceil(Math.log2(n * 2)), jad = new Int32Array(H).fill(-1), yangi = new Int32Array(n), qol = new Int32Array(n); let s = 0;
+  for (let i = 0; i < n; i++) {
+    let h = 17; for (let k = 0; k < F.length; k++) for (let w = F[k].itemSize, q = 0; q < w; q++) h = Math.imul(h ^ B[k][i * w + q], 16777619) ^ (h >>> 13); h = (h ^ (h >>> 16)) & (H - 1);
+    for (;; h = (h + 1) & (H - 1)) { const j = jad[h]; if (j < 0) { jad[h] = i; yangi[i] = s; qol[s++] = i; break; } let teng = true; for (let k = 0; teng && k < F.length; k++) for (let w = F[k].itemSize, q = 0; q < w; q++) if (B[k][i * w + q] !== B[k][j * w + q]) { teng = false; break; } if (teng) { yangi[i] = yangi[j]; break; } }
+  }
+  const o = new THREE.BufferGeometry(); nom.forEach((k, t) => { const w = F[t].itemSize, a = new Float32Array(s * w), b = F[t].array; for (let i = 0; i < s; i++) for (let q = 0; q < w; q++) a[i * w + q] = b[qol[i] * w + q]; o.setAttribute(k, new THREE.BufferAttribute(a, w)); });
+  const ix = new (s > 65535 ? Uint32Array : Uint16Array)(m); for (let i = 0; i < m; i++) ix[i] = yangi[eski ? eski[i] : i]; o.setIndex(new THREE.BufferAttribute(ix, 1)); return o;
+}
 export function yig(qismlar) {
   const p = [], n = [], c = [], j = [], o = new THREE.Object3D(), r = new THREE.Color();
   for (const [geo, rang, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1] of qismlar) {
@@ -18,7 +28,7 @@ export function yig(qismlar) {
     j.push(q); for (let i = 0; i < m; i++) c.push(r.r, r.g, r.b);
   }
   const ula = a => { const b = new Float32Array(a.reduce((s, q) => s + q.length, 0)); let i = 0; for (const q of a) { b.set(q, i); i += q.length; } return b; }, g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(ula(p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(ula(n), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(c), 3)); g.setAttribute('joy', new THREE.BufferAttribute(ula(j), 3)); return g;
+  g.setAttribute('position', new THREE.BufferAttribute(ula(p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(ula(n), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(c), 3)); g.setAttribute('joy', new THREE.BufferAttribute(ula(j), 3)); return birlashtir(g);
 }
 export const bor = q => new THREE.MeshLambertMaterial({ vertexColors: true, ...q });
 
@@ -170,9 +180,12 @@ export function qala(nom) {
     const KR = ['#6fd0c8', '#c9a273', '#ffffff', '#c9a273', '#5fb7d8', '#c9a273', '#8fe0d0', '#c9a273', '#ffffff', '#c9a273']; let y = 0; const R = y => 4.5 - y * .075; KR.forEach((c, i) => { const h = i % 2 ? .7 : 2.7; q.push([C(R(y + h), R(y), h, 28), i % 2 ? [c, GISHT] : [c, KOSHIN], -21, y + h / 2, zs - 4]); y += h; }); let e = 0; const r = y => 1.75 - y * .032; for (let i = 0; i < 16; i++) { const h = i % 2 ? .55 : 2.6; q.push([C(r(e + h), r(e), h, 18), i % 2 ? ['#9fe0dc', KOSHIN] : ['#b98b5c', GISHT], 21, e + h / 2, zs - 3]); e += h; } q.push([lat([[r(e), 0], [1.35, .5], [1.5, .75], [1.5, .95]], 16), ['#c9a273', GISHT], 21, e, zs - 3], [C(.85, .95, 1.9, 12), QO, 21, e + 1.8, zs - 3], [lat([[1.25, 0], [1.1, .7], [.6, 1.3], [.05, 1.8]], 16), '#1f9a9c', 21, e + 2.7, zs - 3], [C(.03, .05, .9, 5), OL, 21, e + 4.8, zs - 3]); for (let i = 0; i < 8; i++) q.push([C(.08, .1, 1.9, 6), ['#c9a273', GISHT], 21 + Math.cos(i * T / 8) * 1.2, e + 1.8, zs - 3 + Math.sin(i * T / 8) * 1.2]);
   }
   if (nom === 'ark') { burj(q, -16, zs, 3.6, 15, k.d, k.bez, true); burj(q, 16, zs, 3.6, 15, k.d, k.bez, true); }
-  const oldM = new THREE.Mesh(yig(f), bino({ transparent: true })), ich = new THREE.Mesh(yig(q), bino({ side: 2 })); for (const m of [oldM, ich]) { m.castShadow = m.receiveShadow = true; guruh.add(m); }
+  const oldM = new THREE.Mesh(yig(f), bino({ transparent: true })), ich = new THREE.Mesh(yig(q), bino({ side: 2 })); for (const m of [oldM, ich]) { m.receiveShadow = true; guruh.add(m); }
   const e = []; for (const x of [-1.3, 1.3]) { for (let i = 0; i < 5; i++) e.push([Q(.49, 5.9, .3), [i % 2 ? '#7a5230' : '#6a4526', YOGOCH], x - 1 + i * .5, 2.95]); for (let j = 0; j < 4; j++) { e.push([Q(2.5, .2, .4), TEM, x, .8 + j * 1.45]); for (let i = 0; i < 6; i++) e.push([K(.08, .12, 6), OL, x - 1.05 + i * .42, .8 + j * 1.45, .24, H2]); } e.push([new THREE.TorusGeometry(.2, .035, 5, 12), OL, x * .25, 2.7, .27]); } e.push([Q(5.2, 5.9, .08), ['#4a2f1a', YOGOCH], 0, 2.95, -.12], [Q(.16, 5.9, .1), ['#58391f', YOGOCH], 0, 2.95, .14], [C(.17, .17, 4.6, 8), ['#58391f', YOGOCH], 0, 3.1, -.35, 0, 0, H2]);
   const eshik = new THREE.Mesh(yig(e), bino()); eshik.position.set(0, 0, Z + 1); eshik.castShadow = eshik.receiveShadow = true;
   const bay = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.3, 12, 1), new THREE.MeshLambertMaterial({ color: '#8f1c28', side: 2 })), dasta = new THREE.Mesh(yig([[C(.08, .12, 8, 8), A], [Sf(.2), OL, 0, 4.05]]), bino()), by = k.koshin ? 21 : 19.5; dasta.position.set(0, by, zs + 3); bay.position.set(2.05, by + 2.6, zs + 3); if (k.koshin) dasta.position.y = by - .5;
-  guruh.add(eshik, dasta, bay); guruh.userData = { old: oldM, eshik, bay, mash }; return guruh;
+  guruh.add(eshik, dasta, bay);
+  // Avval faqat chuqurlik chiziladi: to'silgan devorlar keyin bo'yalmaydi, video karta ishi ikki barobar kamayadi
+  const xom = [oldM, ich].map(m => { const d = new THREE.Mesh(birlashtir(m.geometry, true), new THREE.MeshBasicMaterial({ colorWrite: false, fog: false, side: m.material.side })); d.renderOrder = -10; d.castShadow = true; guruh.add(d); return d; });
+  guruh.userData = { old: oldM, oldXom: xom[0], ichXom: xom[1], eshik, bay, mash }; return guruh;
 }
