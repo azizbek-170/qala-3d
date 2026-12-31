@@ -1,8 +1,10 @@
 # Qal'a — o'tovlardan chiqib, qal'ani oladigan tarixiy 3D jang o'yini
 
-### ▶ [Brauzerda oʻynash](https://azizbek-170.github.io/qala-3d/)
+### ▶ [Brauzerda oʻynash](https://qala-3d.pages.dev/)
 
-[![Qal'a oʻyinidan kadr](rasm.jpg)](https://azizbek-170.github.io/qala-3d/)
+[![Qal'a oʻyinidan kadr](rasm.jpg)](https://qala-3d.pages.dev/)
+
+**Zaxira havola:** https://azizbek-170.github.io/qala-3d/
 
 **Tillar / Languages / Языки:** O'zbekcha, English, Русский. Til menyudagi tugmalar bilan tanlanadi, matnlar `web/js/tarjima.js` da.
 
